@@ -7,42 +7,51 @@
 
 import SwiftUI
 
-struct TimePicker: View {
+struct TimePickerView: View {
     @Binding var hour: Int
     @Binding var minutes: Int
+    
     var body: some View {
         HStack(spacing: 0) {
-            customView("", 0...24, $hour)
+            customView("", 0...12, $hour)
+            Text(":")
             customView("", 0...60, $minutes)
         }
+        .frame(width: 280)
         .background {
-            RoundedRectangle(cornerRadius: 24)
+            RoundedRectangle(cornerRadius: Constants.radius)
                 .fill(.green)
                 .frame(height: 35)
         }
     }
     
     @ViewBuilder
-    private func customView(_ title: String, _ range: ClosedRange<Int>, _ selection: Binding<Int>) -> some View {
+    private func customView(_ title: String = "", _ range: ClosedRange<Int>, _ selection: Binding<Int>) -> some View {
         PickerViewWithoutIndicator(selection: selection) {
             ForEach(range, id: \.self) { value in
                 Text("\(value)")
                     .frame(alignment: .leading)
+                    .foregroundStyle(backgroundColor(for: value))
                     .tag(value)
             }
         }
     }
+    
+    func backgroundColor(for selection: Int) -> Color {
+        if selection == hour || selection == minutes {
+            return .white
+        }
+        return .black
+    }
 }
 
-#Preview {
-}
 
 // Helpers
-
 struct PickerViewWithoutIndicator<Content: View, Selection: Hashable>: View {
     @Binding var selection: Selection
     @ViewBuilder var content: Content
     @State private var isHidden: Bool = false
+    
     var body: some View {
         Picker("", selection: $selection) {
             if !isHidden {
@@ -86,4 +95,12 @@ extension UIView {
         
         return superview?.pickerView
     }
+}
+
+
+#Preview {
+    @Previewable @State var hours = 2
+    @Previewable @State var minutes = 20
+    
+    TimePickerView(hour: $hours, minutes: $minutes)
 }
